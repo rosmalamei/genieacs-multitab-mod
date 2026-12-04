@@ -260,16 +260,88 @@ Ikuti panduan interaktif di layar untuk mengisi Token Telegram, Chat ID, Nomor A
 
 ---
 
-## 🤝 Dukungan & Kontribusi
+## 🤝 Reset Password
 
-Jika Anda menemukan bug, memiliki saran parameter baru, atau membutuhkan bantuan instalasi dan integrasi jaringan:
-* **Pengembang** : **ALIJAYA NET**
-* **WhatsApp** : [**081947215703**](https://wa.me/6281947215703) (`0819-4721-5703`)
-* **Issues / Feedback** : Silakan buat tiket melalui tab [Issues di GitHub](https://github.com/alijayanet/genieacs-multitab-mod/issues).
+Jika Anda tidak bisa login dengan admin / admin, maka coba admin / test.
+## Sebelumnya ikuti langkah berikut:
+```bash
+   mongo "mongodb://genie:genie@127.0.0.1:27017/genieacs"
+   ```
+atau
+```bash
+   mongo "mongodb://genie:genie@127.0.0.1:27017/genieacs"
+   ```
+Kemudian copy paste langkah-langkah script dibawah ini:
+# 1. Jalankan perintah di bawah ini untuk memperbarui akun admin secara presisi:
+```bash
+   db.users.updateOne(
+  { _id: "admin" },
+  {
+    $set: {
+      password: "fde2292ef35ba1539838382c4bed9e70814863bfdfa965d441db6589706f5d6644355ea44a9e87dd4dcc55eef5eab3271d1381aaa065cae51097617543d21ab5bf89f1354a965549e31a4732adf76a34b1b58e4fe6b2fbd551486c371ff93697892f3b34bc8918f3b5dcf2f884e75119f445ffb30451d621e69adf54bd4d449d",
+      salt: "e651b0669d7e0ee92283af98f4500d5a83c2d14b67842e1685456e7bf889df9ead8c814208ad74d4a4fc374cf23215c6ba32ef2601d3fa8c0b603d5c5a2692e5"
+    }
+  }
+)
 
----
+   ```
+# 2. Jalankan perintah pembersihan dan manipulasi string ini secara utuh (menampilkan menu config, permisions dan users):
+```bash
+   // 1. Bersihkan sisa-sisa tabel roles agar tidak bentrok
+db.roles.deleteMany({});
 
-<p align="center">
-  <b>Dikembangkan dengan ❤️ oleh ALIJAYA NET</b><br>
-  <i>Solusi Manajemen Jaringan TR-069 & RT/RW Net yang Praktis dan Andal</i>
-</p>
+// 2. Tulis ulang role admin dengan parameter string murni
+db.roles.insertOne({
+  "_id": "admin",
+  "permissions": [
+    "devices", "provisions", "faults", "files", "presets",
+    "tasks", "users", "permissions", "config", "virtual_parameters"
+  ]
+});
+
+// 3. PENTING: Ubah field roles user admin menjadi "admin" (String biasa, bukan array [])
+db.users.updateOne(
+  { _id: "admin" },
+  { $set: { roles: "admin" } }
+);
+
+   ```
+# 3. Jalankan perintah skrip injeksi final yang presisi ini untuk memulihkan otorisasi Anda:
+```bash
+   // 1. Bersihkan sisa tabel permissions agar tidak duplikat
+db.permissions.deleteMany({"role": "admin"});
+
+// 2. Suntikkan ulang hak akses inti dengan menyamakan role string "admin"
+db.permissions.insertMany([
+  { "_id" : "admin:devices:3", "role" : "admin", "resource" : "devices", "access" : 3, "validate" : "true" },
+  { "_id" : "admin:provisions:3", "role" : "admin", "resource" : "provisions", "access" : 3, "validate" : "true" },
+  { "_id" : "admin:faults:3", "role" : "admin", "resource" : "faults", "access" : 3, "validate" : "true" },
+  { "_id" : "admin:files:3", "role" : "admin", "resource" : "files", "access" : 3, "validate" : "true" },
+  { "_id" : "admin:presets:3", "role" : "admin", "resource" : "presets", "access" : 3, "validate" : "true" },
+  { "_id" : "admin:tasks:3", "role" : "admin", "resource" : "tasks", "access" : 3, "validate" : "true" },
+  { "_id" : "admin:users:3", "role" : "admin", "resource" : "users", "access" : 3, "validate" : "true" },
+  { "_id" : "admin:permissions:3", "role" : "admin", "resource" : "permissions", "access" : 3, "validate" : "true" },
+  { "_id" : "admin:config:3", "role" : "admin", "resource" : "config", "access" : 3, "validate" : "true" },
+  { "_id" : "admin:virtual_parameters:3", "role" : "admin", "resource" : "virtual_parameters", "access" : 3, "validate" : "true" }
+]);
+
+   ```
+# 4. Jalankan perintah skrip untuk menampilkan virtual parameters:
+```bash
+   // 1. Hapus izin lama yang salah penulisan
+db.permissions.deleteMany({ "resource": { $in: ["virtual_parameters", "virtualParameters"] } });
+
+// 2. Suntikkan dua variasi format nama resource secara bersamaan
+db.permissions.insertMany([
+  { "_id" : "admin:virtualParameters:3", "role" : "admin", "resource" : "virtualParameters", "access" : 3, "validate" : "true" },
+  { "_id" : "admin:virtual_parameters:3", "role" : "admin", "resource" : "virtual_parameters", "access" : 3, "validate" : "true" }
+]);
+   ```
+Setelah selesai, ketik:
+# exit
+Kemudian restart Genieacs:
+```bash
+   sudo systemctl daemon-reload
+sudo systemctl restart genieacs-{cwmp,fs,ui,nbi}
+   ```
+# Masuk dengan user admin dan password test
