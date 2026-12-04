@@ -48,6 +48,8 @@ fi
 echo -e "\n${BLUE}[1/8] Mengupdate repositori dan menginstall paket dasar...${NC}"
 # Fix repository debian jika ada 404 backports
 sed -i 's/^deb .*bullseye-backports/# &/' /etc/apt/sources.list /etc/apt/sources.list.d/* 2>/dev/null || true
+apt-get clean
+rm -rf /var/lib/apt/lists/*
 apt-get update -y
 apt-get install -y curl wget git gnupg lsb-release build-essential libcurl4 libssl-dev logrotate rsync net-tools python3-requests python3-pymongo
 
